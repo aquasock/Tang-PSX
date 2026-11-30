@@ -30,7 +30,8 @@ EXPECTED = (
 
 def main() -> int:
     compiler = os.environ.get(
-        "RISCV_CC", "/home/vash/.cache/tangcore-dev/toolchain/bin/"
+        "RISCV_CC", str(Path(__file__).resolve().parents[1] / ".." / "Tang-Build"
+                / "toolchain" / "tangcore-dev" / "toolchain" / "bin") + "/"
         "riscv64-unknown-elf-gcc")
     qemu = shutil.which("qemu-riscv32")
     if not Path(compiler).is_file() or not qemu:

@@ -1620,3 +1620,35 @@ No work is planned; the repository is archived.
 - User Test: N/A
 
 ---
+
+## 48 COMMIT Unreleased 2026-11-30T16:52:20-07:00
+
+#### Coming From:
+
+Unreleased 8e7eee4
+
+#### Purpose:
+
+Move the RISC-V and Gowin toolchain paths out of `/home/vash` into the shared `Tang-Build/toolchain`, at the operator's direction that nothing TinyTang builds from a home directory.
+
+#### Outcome:
+
+Tang-PSX's toolchains now resolve from the synced tree and the environment was proved to work rather than assumed. `scripts/env.sh` derives `RISCV_TOOLCHAIN_BIN` and `GOWIN_EDA_BIN` from `PROJECT_ROOT/../Tang-Build/toolchain` instead of naming `/home/vash/.cache/tangcore-dev/toolchain/bin` and `/home/vash/tools/gowin-1.9.11.03/IDE/bin`, and still honours its own overrides and `GOWINHOME`. Sourcing it with both variables unset now puts `riscv64-unknown-elf-gcc` on the path from the shared directory and passes its own two `command -v` checks, where before it would have depended on `~/.cache` existing. Both `tests/test_psx_jit.py` and `tests/test_psx_bios_jit.py` name the same toolchain as a test constant and now derive it from the test file's own location. Two mistakes were made and caught while doing this, both worth recording because they are the same class: the first rewrite used `pathlib.Path` where these modules import only `Path`, and the second would have resolved through a trailing separator left by the original string; both would have failed at run time rather than at import, and both were fixed and the resolution checked by evaluating the expression to a real directory holding `riscv64-unknown-elf-gcc`. The toolchain itself was copied to `Tang-Build/toolchain/tangcore-dev` and verified file by file: 3,136, 13,271 and 19,582 files across `toolchain`, `sdk` and `sdk-2.3.36`, with apparent byte counts equal for each, and the relocated `riscv64-unknown-elf-gcc` reporting Xuantie-900 10.2.0. The `third_party/tang-phosphor` copy of these scripts is a submodule and was not edited; it follows the Tang-Phosphor entry that carries the same change. `.ai/core.md` was not changed. The core-syntax audit re-read `.ai/core.md` and `.ai/core-syntax.md`, inspected the complete `.ai/` diff, confirmed `.ai/core.md` unchanged and that no settled log entry was altered, checked this entry's six sections and their canonical order, prose in Outcome and Next Steps, allowed Status values, and that the log holds 48 of the 100 entries the ring buffer allows.
+
+#### Next Steps:
+
+TinyMaps and Tiny89 still name `/home/vash`, and `.cache/tang-phosphor-dev` still holds a QEMU build tree that wants relocating with a rebuild or a prefix rewrite; once those and the remaining siblings are done, `/home/vash/tools`, `/home/vash/oss-cad-suite` and `/home/vash/.cache/tangcore-dev` can be deleted, which is what completes the operator's direction. The original `.cache/tangcore-dev` was left in place this cycle so that a half-migrated tree cannot break a build; deleting it belongs with the last sibling.
+
+#### Files Modified:
+
+- scripts/env.sh
+- tests/test_psx_bios_jit.py
+- tests/test_psx_jit.py
+
+#### Status:
+
+- Build: N/A
+- Deployment: N/A
+- User Test: N/A
+
+---
